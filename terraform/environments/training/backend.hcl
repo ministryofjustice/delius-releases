@@ -1,0 +1,1 @@
+bucket = "delius-core-training-weblogic-ecs-remote-state"

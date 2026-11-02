@@ -1,8 +1,9 @@
 # This workflow is responsible for Enabling/Disabling Slack alerts for Delius core (Modernisation Platform)
-# It is usually run during NDelius deployments to prevent alerts from flooding the chennels
-# Alerts for the following apps will be afffected:
+# It is usually run during NDelius deployments to prevent alerts from flooding the channels
+# Alerts for the following apps will be affected:
 #     - weblogic
 #     - weblogic-eis
+#     - weblogic-data
 
 name: Slack alerts
 
