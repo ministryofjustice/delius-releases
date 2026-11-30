@@ -42,6 +42,7 @@ weblogic_params = {
   EIS_USER_CONTEXT                  = "cn=EISUsers,ou=Users,dc=moj,dc=com"
   ELASTICSEARCH_URL                 = "https://probation-search.hmpps.service.justice.gov.uk/delius"
   GDPR_URL                          = "https://delius-gdpr-ui.hmpps.service.justice.gov.uk/gdpr/ui/"
+  JAVA_TOOL_OPTIONS                 = "-XX:-UseBASE64Intrinsics"
   JDBC_CONNECTION_POOL_MAX_CAPACITY = "40"
   JDBC_CONNECTION_POOL_MIN_CAPACITY = "20"
   JDBC_URL                          = "jdbc:oracle:thin:@(DESCRIPTION=(LOAD_BALANCE=OFF)(FAILOVER=ON)(CONNECT_TIMEOUT=10)(RETRY_COUNT=3)(ADDRESS_LIST=(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=PRDNDA_TAF)))"
