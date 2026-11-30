@@ -64,16 +64,19 @@ jobs:
         run: |
           set -euo pipefail
 
+          ENV="${{ inputs.environment }}"
+          ENV="${ENV#preapproved-}"
+
           echo "Finding CloudWatch alarms where the 'service' tag is one of:"
-          echo "  ${{ inputs.environment }}-weblogic"
-          echo "  ${{ inputs.environment }}-weblogic-eis"
-          echo "  ${{ inputs.environment }}-weblogic-data"
+          echo "  ${ENV}-weblogic"
+          echo "  ${ENV}-weblogic-eis"
+          echo "  ${ENV}-weblogic-data"
 
           ALARMS=$(
             aws resourcegroupstaggingapi get-resources \
               --resource-type-filters cloudwatch:alarm \
               --tag-filters \
-                'Key=service,Values=${{ inputs.environment }}-weblogic,${{ inputs.environment }}-weblogic-eis,${{ inputs.environment }}-weblogic-data' \
+                'Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data' \
               --query 'ResourceTagMappingList[].ResourceARN' \
               --output text |
             tr '\t' '\n' |

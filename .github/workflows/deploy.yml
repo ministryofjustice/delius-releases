@@ -363,7 +363,7 @@ jobs:
     uses: ./.github/workflows/slack-alerts.yml
     needs: deploy
     with: 
-      environment: ${{ inputs.environment }}
+      environment: "preapproved-${{ inputs.environment }}"
       action: enable
 
   disable_maintenance_banner:
@@ -371,5 +371,5 @@ jobs:
     uses: ./.github/workflows/maintenance-banner.yml
     needs: deploy
     with:
-      environment: preapproved-${{ inputs.environment }}
+      environment: "preapproved-${{ inputs.environment }}"
       maintenance_mode: disable
