@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 ecs = boto3.client("ecs")
 
 READ_ONLY_ENV_VARS = {
-    "READ_ONLY_MODE": "true",
+    "READ_ONLY": "true",
     "READ_ONLY_GROUP_NAME": "Read Only Mode",
     "READ_ONLY_MODE_APPEND_APP_NAME": "- READ ONLY"
 }
@@ -145,7 +145,7 @@ def is_already_in_requested_mode(task_definition, read_only_mode,container_name)
     )
 
     expected_variables = {
-        "READ_ONLY_MODE": "true",
+        "READ_ONLY": "true",
         "READ_ONLY_GROUP_NAME": "Read Only Mode",
         "READ_ONLY_MODE_APPEND_APP_NAME": "- READ ONLY"
     }
