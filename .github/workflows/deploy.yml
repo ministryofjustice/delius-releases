@@ -72,7 +72,7 @@ jobs:
       id-token: write
       contents: read
     environment:
-      name: ${{ inputs.environment }}
+      name: "preapproved-${{ inputs.environment }}"
     needs:
       - stop_alerts
       - enable_maintenance_banner
