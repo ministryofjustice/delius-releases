@@ -3,8 +3,10 @@
 # Alerts for the following apps will be afffected:
 #     - weblogic
 #     - weblogic-eis
+#     - weblogic-testdata
+#     - ldap
 
-name: Slack alerts
+name: Slack Alerts
 
 on:
   workflow_dispatch:
