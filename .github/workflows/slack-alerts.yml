@@ -71,12 +71,13 @@ jobs:
           echo "  ${ENV}-weblogic"
           echo "  ${ENV}-weblogic-eis"
           echo "  ${ENV}-weblogic-data"
+          echo "  ${ENV}-ldap"
 
           ALARMS=$(
             aws resourcegroupstaggingapi get-resources \
               --resource-type-filters cloudwatch:alarm \
               --tag-filters \
-                "Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data" \
+                "Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data,${ENV}-ldap" \
               --query 'ResourceTagMappingList[].ResourceARN' \
               --output text |
             tr '\t' '\n' |
