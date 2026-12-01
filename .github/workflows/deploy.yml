@@ -361,6 +361,7 @@ jobs:
   start_alerts:
     name: Start Delius Core Slack alerts (${{ inputs.environment }})
     uses: ./.github/workflows/slack-alerts.yml
+    if: always()
     needs: deploy
     with: 
       environment: "preapproved-${{ inputs.environment }}"

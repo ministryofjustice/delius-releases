@@ -1,4 +1,4 @@
-
+# Workflow for enabling/disabling read-only mode for weblogic/weblogic-eis
 name: Read-Only Mode
 
 on:
@@ -28,11 +28,18 @@ permissions:
   contents: read
 
 jobs:
+  stop_alerts:
+    name: Stop Delius Core Slack alerts (${{ inputs.environment }})
+    uses: ./.github/workflows/slack-alerts.yml
+    with: 
+      environment: ${{ inputs.environment }}
+      action: disable
+
   weblogic-read-only:
     name: "Weblogic: ${{ inputs.read_only_mode }} read-only mode (${{ inputs.environment }})"
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
-
+    environment: preapproved-${{ inputs.environment }}
+    needs: stop_alerts
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -62,8 +69,8 @@ jobs:
   weblogic-eis-read-only:
     name: "Weblogic EIS: ${{ inputs.read_only_mode }} read-only mode (${{ inputs.environment }})"
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
-
+    environment: preapproved-${{ inputs.environment }}
+    needs: stop_alerts
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -89,3 +96,14 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ecs-read-only.py --environment ${{ inputs.environment }} --mode ${{ inputs.read_only_mode }} --service weblogic-eis
+
+  start_alerts:
+    name: Start Delius Core Slack alerts (${{ inputs.environment }})
+    uses: ./.github/workflows/slack-alerts.yml
+    if: always()
+    needs:
+      - weblogic-read-only
+      - weblogic-eis-read-only
+    with: 
+      environment: "preapproved-${{ inputs.environment }}"
+      action: enable
