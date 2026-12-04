@@ -1,0 +1,109 @@
+# Workflow for enabling/disabling read-only mode for weblogic/weblogic-eis
+name: Read-Only Mode
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        required: true
+        options:
+          - dev
+          - test
+          - stage
+          - preprod
+          - prod
+
+      read_only_mode:
+        description: Enable/Disable Read-Only Mode
+        type: choice
+        required: true
+        options:
+          - enable
+          - disable
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  stop_alerts:
+    name: Stop Delius Core Slack alerts (${{ inputs.environment }})
+    uses: ./.github/workflows/slack-alerts.yml
+    with: 
+      environment: ${{ inputs.environment }}
+      action: disable
+
+  weblogic-read-only:
+    name: "Weblogic: ${{ inputs.read_only_mode }} read-only mode (${{ inputs.environment }})"
+    runs-on: ubuntu-latest
+    environment: preapproved-${{ inputs.environment }}
+    needs: stop_alerts
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install boto3
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@ec61189d14ec14c8efccab744f656cffd0e33f37 # v6.1.0
+        with:
+          role-to-assume: "arn:aws:iam::${{ vars.MP_ACCOUNT_ID }}:role/modernisation-platform-oidc-cicd"
+          role-session-name: "delius-read-only-ecs-${{ github.run_number }}"
+          aws-region: eu-west-2
+
+      - name: Deploy ECS task definition 
+        run: |
+          set -euo pipefail
+          python scripts/ecs-read-only.py --environment ${{ inputs.environment }} --mode ${{ inputs.read_only_mode }} --service weblogic
+
+  weblogic-eis-read-only:
+    name: "Weblogic EIS: ${{ inputs.read_only_mode }} read-only mode (${{ inputs.environment }})"
+    runs-on: ubuntu-latest
+    environment: preapproved-${{ inputs.environment }}
+    needs: stop_alerts
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install boto3
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@ec61189d14ec14c8efccab744f656cffd0e33f37 # v6.1.0
+        with:
+          role-to-assume: "arn:aws:iam::${{ vars.MP_ACCOUNT_ID }}:role/modernisation-platform-oidc-cicd"
+          role-session-name: "delius-read-only-ecs-${{ github.run_number }}"
+          aws-region: eu-west-2
+
+      - name: Deploy ECS task definition 
+        run: |
+          set -euo pipefail
+          python scripts/ecs-read-only.py --environment ${{ inputs.environment }} --mode ${{ inputs.read_only_mode }} --service weblogic-eis
+
+  start_alerts:
+    name: Start Delius Core Slack alerts (${{ inputs.environment }})
+    uses: ./.github/workflows/slack-alerts.yml
+    if: always()
+    needs:
+      - weblogic-read-only
+      - weblogic-eis-read-only
+    with: 
+      environment: "preapproved-${{ inputs.environment }}"
+      action: enable

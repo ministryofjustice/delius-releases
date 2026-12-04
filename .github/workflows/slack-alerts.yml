@@ -3,9 +3,10 @@
 # Alerts for the following apps will be affected:
 #     - weblogic
 #     - weblogic-eis
-#     - weblogic-data
+#     - weblogic-testdata
+#     - ldap
 
-name: Slack alerts
+name: Slack Alerts
 
 on:
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
   slack-alerts:
     name: ${{ inputs.action == 'disable' && 'Disable' || 'Enable' }} Slack alerts
     runs-on: ubuntu-latest
-    environment: "preapproved-${{ inputs.environment }}"
+    environment: "${{ inputs.environment }}"
     permissions:
       id-token: write
       contents: read
@@ -65,16 +66,20 @@ jobs:
         run: |
           set -euo pipefail
 
+          ENV="${{ inputs.environment }}"
+          ENV="${ENV#preapproved-}"
+
           echo "Finding CloudWatch alarms where the 'service' tag is one of:"
-          echo "  ${{ inputs.environment }}-weblogic"
-          echo "  ${{ inputs.environment }}-weblogic-eis"
-          echo "  ${{ inputs.environment }}-weblogic-data"
+          echo "  ${ENV}-weblogic"
+          echo "  ${ENV}-weblogic-eis"
+          echo "  ${ENV}-weblogic-data"
+          echo "  ${ENV}-ldap"
 
           ALARMS=$(
             aws resourcegroupstaggingapi get-resources \
               --resource-type-filters cloudwatch:alarm \
               --tag-filters \
-                'Key=service,Values=${{ inputs.environment }}-weblogic,${{ inputs.environment }}-weblogic-eis,${{ inputs.environment }}-weblogic-data' \
+                "Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data,${ENV}-ldap" \
               --query 'ResourceTagMappingList[].ResourceARN' \
               --output text |
             tr '\t' '\n' |
