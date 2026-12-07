@@ -21,6 +21,7 @@ on:
           - stage
           - preprod
           - prod
+          - training
       action:
         description: "Enable/Disable Slack alerts"
         required: true

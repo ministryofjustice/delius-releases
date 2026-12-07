@@ -14,6 +14,7 @@ on:
           - stage
           - preprod
           - prod
+          - training
 
       read_only_mode:
         description: Enable/Disable Read-Only Mode

@@ -16,6 +16,7 @@ on:
           - stage
           - preprod
           - prod
+          - training
 
       maintenance_mode:
         description: "Enable/Disable Maintenance Banner"
