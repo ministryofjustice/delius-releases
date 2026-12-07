@@ -1,8 +1,8 @@
-vpc_id                 = "vpc-0b327c73f2d0a27d2"
-account_name           = "training"
+vpc_id                 = "vpc-0a16bb6858dd27aea"
+account_name           = "production"
 short_environment_name = "training"
 weblogic_tg_name       = "training-weblogic-b46e"
-weblogic_eis_tg_name   = "training-weblogic-eis-aaad"
+weblogic_eis_tg_name   = "training-weblogic-eis-7476"
 is_production          = true
 
 services = {

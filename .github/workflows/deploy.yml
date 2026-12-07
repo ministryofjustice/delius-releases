@@ -47,6 +47,7 @@ on:
           - stage
           - preprod
           - prod
+          - training
       
 jobs:
   stop_alerts:
@@ -95,6 +96,7 @@ jobs:
           if [ "$environment" == 'stage' ];    then account_name='delius-core-stage'; hmpps_env_name='delius-stage'; fi
           if [ "$environment" == 'preprod' ];  then account_name='delius-core-preproduction'; hmpps_env_name='delius-pre-prod'; fi
           if [ "$environment" == 'prod' ];     then account_name='delius-core-production'; hmpps_env_name='delius-prod'; fi
+          if [ "$environment" == 'training' ];     then account_name='delius-core-training-production'; hmpps_env_name='delius-training'; fi
           echo "account_name=${account_name}"
           echo "hmpps_env_name=${hmpps_env_name}"
           echo "account_name=${account_name}" >> "$GITHUB_OUTPUT"
