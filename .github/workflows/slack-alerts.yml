@@ -61,86 +61,80 @@ jobs:
           role-session-name: "delius-releases-${{ github.run_number }}"
           aws-region: "eu-west-2"
 
-      - name: Temp Copy Oracle AMI
+      - name: Find CloudWatch alarms
+        id: alarms
+        shell: bash
         run: |
           set -euo pipefail
 
-          echo "Copying Oracle AMI..."
-          aws ec2 copy-image --source-image-id ami-0d735a243a54c61ac --source-region eu-west-2 --name "HMPPS Delius-Core OracleDB master 1574571119" --description "Copied from eng_dev account" --region eu-west-2
-      # - name: Find CloudWatch alarms
-      #   id: alarms
-      #   shell: bash
-      #   run: |
-      #     set -euo pipefail
+          ENV="${{ inputs.environment }}"
+          ENV="${ENV#preapproved-}"
 
-      #     ENV="${{ inputs.environment }}"
-      #     ENV="${ENV#preapproved-}"
+          echo "Finding CloudWatch alarms where the 'service' tag is one of:"
+          echo "  ${ENV}-weblogic"
+          echo "  ${ENV}-weblogic-eis"
+          echo "  ${ENV}-weblogic-data"
+          echo "  ${ENV}-ldap"
 
-      #     echo "Finding CloudWatch alarms where the 'service' tag is one of:"
-      #     echo "  ${ENV}-weblogic"
-      #     echo "  ${ENV}-weblogic-eis"
-      #     echo "  ${ENV}-weblogic-data"
-      #     echo "  ${ENV}-ldap"
+          ALARMS=$(
+            aws resourcegroupstaggingapi get-resources \
+              --resource-type-filters cloudwatch:alarm \
+              --tag-filters \
+                "Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data,${ENV}-ldap" \
+              --query 'ResourceTagMappingList[].ResourceARN' \
+              --output text |
+            tr '\t' '\n' |
+            sed 's/.*:alarm://'
+          )
 
-      #     ALARMS=$(
-      #       aws resourcegroupstaggingapi get-resources \
-      #         --resource-type-filters cloudwatch:alarm \
-      #         --tag-filters \
-      #           "Key=service,Values=${ENV}-weblogic,${ENV}-weblogic-eis,${ENV}-weblogic-data,${ENV}-ldap" \
-      #         --query 'ResourceTagMappingList[].ResourceARN' \
-      #         --output text |
-      #       tr '\t' '\n' |
-      #       sed 's/.*:alarm://'
-      #     )
+          if [ -z "$ALARMS" ]; then
+            echo "::error::No matching CloudWatch alarms found."
+            exit 1
+          fi
 
-      #     if [ -z "$ALARMS" ]; then
-      #       echo "::error::No matching CloudWatch alarms found."
-      #       exit 1
-      #     fi
+          echo "Found the following alarms:"
 
-      #     echo "Found the following alarms:"
+          while IFS= read -r alarm; do
+            [ -z "$alarm" ] && continue
+            echo "  $alarm"
+          done <<< "$ALARMS"
 
-      #     while IFS= read -r alarm; do
-      #       [ -z "$alarm" ] && continue
-      #       echo "  $alarm"
-      #     done <<< "$ALARMS"
+          {
+            echo 'alarm_names<<EOF'
+            echo "$ALARMS"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
-      #     {
-      #       echo 'alarm_names<<EOF'
-      #       echo "$ALARMS"
-      #       echo 'EOF'
-      #     } >> "$GITHUB_OUTPUT"
+      - name: Disable CloudWatch alarm actions
+        if: ${{ inputs.action == 'disable' }}
+        env:
+          ALARM_NAMES: ${{ steps.alarms.outputs.alarm_names }}
+        run: |
+          set -euo pipefail
 
-      # - name: Disable CloudWatch alarm actions
-      #   if: ${{ inputs.action == 'disable' }}
-      #   env:
-      #     ALARM_NAMES: ${{ steps.alarms.outputs.alarm_names }}
-      #   run: |
-      #     set -euo pipefail
+          echo "Disabling CloudWatch alarm actions..."
 
-      #     echo "Disabling CloudWatch alarm actions..."
+          while IFS= read -r alarm; do
+            [ -z "$alarm" ] && continue
+            echo "Disabling: $alarm"
+            aws cloudwatch disable-alarm-actions --alarm-names "$alarm"
+          done <<< "$ALARM_NAMES"
 
-      #     while IFS= read -r alarm; do
-      #       [ -z "$alarm" ] && continue
-      #       echo "Disabling: $alarm"
-      #       aws cloudwatch disable-alarm-actions --alarm-names "$alarm"
-      #     done <<< "$ALARM_NAMES"
+          echo "All matching CloudWatch alarm actions disabled."
 
-      #     echo "All matching CloudWatch alarm actions disabled."
+      - name: Enable CloudWatch alarm actions
+        if: ${{ inputs.action == 'enable' }}
+        env:
+          ALARM_NAMES: ${{ steps.alarms.outputs.alarm_names }}
+        run: |
+          set -euo pipefail
 
-      # - name: Enable CloudWatch alarm actions
-      #   if: ${{ inputs.action == 'enable' }}
-      #   env:
-      #     ALARM_NAMES: ${{ steps.alarms.outputs.alarm_names }}
-      #   run: |
-      #     set -euo pipefail
+          echo "Enabling CloudWatch alarm actions..."
 
-      #     echo "Enabling CloudWatch alarm actions..."
+          while IFS= read -r alarm; do
+            [ -z "$alarm" ] && continue
+            echo "Enabling: $alarm"
+            aws cloudwatch enable-alarm-actions --alarm-names "$alarm"
+          done <<< "$ALARM_NAMES"
 
-      #     while IFS= read -r alarm; do
-      #       [ -z "$alarm" ] && continue
-      #       echo "Enabling: $alarm"
-      #       aws cloudwatch enable-alarm-actions --alarm-names "$alarm"
-      #     done <<< "$ALARM_NAMES"
-
-      #     echo "All matching CloudWatch alarm actions enabled."
+          echo "All matching CloudWatch alarm actions enabled."
