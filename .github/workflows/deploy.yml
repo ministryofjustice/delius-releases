@@ -372,6 +372,7 @@ jobs:
   disable_maintenance_banner:
     name: Disable Maintenance Banner (${{ inputs.environment }})
     uses: ./.github/workflows/maintenance-banner.yml
+    if: always()
     needs: deploy
     with:
       environment: "preapproved-${{ inputs.environment }}"

@@ -74,11 +74,17 @@ jobs:
 
           ENVIRONMENT="${ENVIRONMENT#preapproved-}"
 
+          if [[ "$ENVIRONMENT" == "training" ]]; then
+            ALB_NAME="delius-training-weblogic-alb"
+          else
+            ALB_NAME="delius-core-${ENVIRONMENT}-weblogic-alb"
+          fi
+
           LISTENER_ARN=$(
             aws elbv2 describe-listeners \
               --load-balancer-arn "$(
                 aws elbv2 describe-load-balancers \
-                  --names "delius-core-${ENVIRONMENT}-weblogic-alb" \
+                  --names "$ALB_NAME" \
                   --query 'LoadBalancers[0].LoadBalancerArn' \
                   --output text
               )" \
@@ -87,7 +93,7 @@ jobs:
           )
 
           if [[ "$LISTENER_ARN" == "None" || -z "$LISTENER_ARN" ]]; then
-            echo "::error::HTTPS_LISTENER_ARN is not configured for environment \"delius-core-${ENVIRONMENT}-weblogic-alb\""
+            echo "::error::HTTPS_LISTENER_ARN is not configured for environment \"$ALB_NAME\""
             exit 1
           fi
 
