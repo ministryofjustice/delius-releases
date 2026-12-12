@@ -44,7 +44,7 @@ weblogic_params = {
   GDPR_URL                          = "https://delius-gdpr-ui.hmpps.service.justice.gov.uk/gdpr/ui/"
   JDBC_CONNECTION_POOL_MAX_CAPACITY = "40"
   JDBC_CONNECTION_POOL_MIN_CAPACITY = "20"
-  JDBC_URL                          = "jdbc:oracle:thin:@(DESCRIPTION=(LOAD_BALANCE=OFF)(FAILOVER=ON)(CONNECT_TIMEOUT=10)(RETRY_COUNT=3)(ADDRESS_LIST=(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-1.hmpps-production.modernisation-platform.internal)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=PRDNDA_TAF)))"
+  JDBC_URL                          = "jdbc:oracle:thin:@(DESCRIPTION=(LOAD_BALANCE=OFF)(FAILOVER=ON)(CONNECT_TIMEOUT=10)(RETRY_COUNT=3)(ADDRESS_LIST=(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-2.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-2.hmpps-production.modernisation-platform.internal)(PORT=1521))(ADDRESS=(PROTOCOL=tcp)(HOST=delius-core-prod-db-2.hmpps-production.modernisation-platform.internal)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=PRDNDA_RO)))"
   JDBC_USERNAME                     = "delius_pool"
   LDAP_HOST                         = "ldap.prod.delius-core.hmpps-production.modernisation-platform.service.justice.gov.uk"
   LDAP_PRINCIPAL                    = "cn=admin,dc=moj,dc=com"
@@ -73,4 +73,7 @@ weblogic_params = {
   USERMANAGEMENT_URL                = "https://delius-user-management.hmpps.service.justice.gov.uk/umt/"
   USER_CONTEXT                      = "ou=Users,dc=moj,dc=com"
   USER_MEM_ARGS                     = "-XX:MaxRAMPercentage=75.0"
+  READ_ONLY_GROUP_NAME              = "Read Only Mode"
+  READ_ONLY                         = "true"
+  READ_ONLY_MODE_APPEND_APP_NAME    = "- READ ONLY"
 }
