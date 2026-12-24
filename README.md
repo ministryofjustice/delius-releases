@@ -49,6 +49,7 @@ To enable notifications for releases, approvals and deployments, type the follow
 /github unsubscribe ministryofjustice/delius-releases pulls
 ```
 
+
 Example:
 
 <p align="center"><a href=".docs/slack.png"><img src=".docs/slack.png" width="600" alt="Slack notification example"/></a></p>
